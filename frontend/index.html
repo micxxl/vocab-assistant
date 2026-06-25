@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vocab Wire — Real words, real sources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2430;
+    --ink-2:#242F3D;
+    --paper:#F5F1E6;
+    --paper-shadow:#DCD4BD;
+    --rust:#C44536;
+    --amber:#D7A24A;
+    --muted:#5B6573;
+    --muted-on-paper:#7A7361;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+    background-size: 22px 22px;
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+
+  header.masthead{
+    border-bottom:1px solid rgba(245,241,230,0.18);
+    padding:28px 24px 20px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  .masthead-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .wordmark{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(28px, 4vw, 40px);
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .wordmark span{ color:var(--amber); }
+  .dateline{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .tagline{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:15px;
+    color:#B9C0CC;
+    margin-top:6px;
+  }
+  .add-btn{
+    background:var(--rust);
+    color:var(--paper);
+    border:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:11px 18px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .add-btn:hover{ background:#A93A2D; }
+  .add-btn:active{ transform:scale(0.97); }
+  .add-btn:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  .toolbar{
+    max-width:1100px;
+    margin:20px auto 0;
+    padding:0 24px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .search-input{
+    flex:1;
+    min-width:220px;
+    background:transparent;
+    border:1px solid rgba(245,241,230,0.25);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:11px 14px;
+    border-radius:var(--radius);
+  }
+  .search-input::placeholder{ color:var(--muted); }
+  .search-input:focus-visible{ outline:2px solid var(--amber); outline-offset:1px; }
+  .review-btn{
+    background:transparent;
+    border:1px solid var(--amber);
+    color:var(--amber);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:10px 16px;
+    border-radius:var(--radius);
+    cursor:pointer;
+  }
+  .review-btn:hover{ background:rgba(215,162,74,0.1); }
+
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 24px 80px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:22px;
+  }
+
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:var(--radius);
+    padding:22px 18px 16px;
+    position:relative;
+    box-shadow:0 10px 24px rgba(0,0,0,0.28);
+    transform:rotate(var(--tilt, 0deg));
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:8px;
+    background:
+      radial-gradient(circle at 6px 0, transparent 4px, var(--paper) 4.5px) repeat-x;
+    background-size:14px 8px;
+    background-position-y:-4px;
+  }
+  .stamp{
+    position:absolute;
+    top:-10px;
+    right:14px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:var(--rust);
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:500;
+    font-size:13px;
+    transform:rotate(8deg);
+    box-shadow:0 2px 6px rgba(0,0,0,0.35);
+    border:2px dashed rgba(245,241,230,0.6);
+  }
+  .card-word{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:24px;
+    margin:0 0 2px;
+    text-transform:lowercase;
+  }
+  .card-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted-on-paper);
+    margin-bottom:10px;
+  }
+  .card-meaning{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .card-divider{
+    border:none;
+    border-top:1px dashed var(--paper-shadow);
+    margin:10px 0;
+  }
+  .card-example{
+    font-size:13.5px;
+    line-height:1.5;
+    margin-bottom:6px;
+  }
+  .card-translation{
+    font-size:13px;
+    color:var(--muted-on-paper);
+    margin-bottom:12px;
+  }
+  .card-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+  }
+  .source-link{
+    text-decoration:none;
+    color:var(--rust);
+    border-bottom:1px solid var(--rust);
+  }
+  .card-actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .icon-btn{
+    background:none;
+    border:none;
+    color:var(--muted-on-paper);
+    cursor:pointer;
+    font-size:13px;
+    padding:2px;
+  }
+  .icon-btn:hover{ color:var(--rust); }
+  .review-count{
+    font-size:10px;
+    color:var(--muted-on-paper);
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:80px 20px;
+    color:#9098A4;
+  }
+  .empty-state h2{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    color:var(--paper);
+    margin-bottom:8px;
+  }
+  .empty-state p{ font-size:14px; max-width:380px; margin:0 auto; }
+
+  .loading-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--amber);
+    padding:14px 24px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--amber);
+    animation:pulse 1s infinite ease-in-out;
+  }
+  @keyframes pulse{ 0%,100%{opacity:0.25;} 50%{opacity:1;} }
+
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(10,13,18,0.7);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .modal{
+    background:var(--paper);
+    color:var(--ink);
+    width:100%;
+    max-width:380px;
+    border-radius:var(--radius);
+    padding:24px;
+  }
+  .modal h3{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    margin:0 0 4px;
+  }
+  .modal p{
+    font-size:13px;
+    color:var(--muted-on-paper);
+    margin:0 0 16px;
+  }
+  .modal input{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--paper-shadow);
+    border-radius:var(--radius);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    margin-bottom:14px;
+    background:#fff;
+  }
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+  }
+  .btn-secondary{
+    background:none;
+    border:1px solid var(--paper-shadow);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:9px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+  }
+  .btn-primary{
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:9px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+  }
+  .modal-error{
+    color:var(--rust);
+    font-size:12px;
+    margin:-8px 0 12px;
+  }
+
+  .review-overlay{
+    position:fixed; inset:0;
+    background:rgba(10,13,18,0.85);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .flash{
+    background:var(--paper);
+    color:var(--ink);
+    width:100%;
+    max-width:360px;
+    border-radius:var(--radius);
+    padding:30px 24px;
+    text-align:center;
+  }
+  .flash-word{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:30px;
+    margin-bottom:6px;
+  }
+  .flash-phonetic{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--muted-on-paper);
+    font-size:13px;
+    margin-bottom:18px;
+  }
+  .flash-reveal{
+    border-top:1px dashed var(--paper-shadow);
+    padding-top:16px;
+    margin-top:16px;
+    font-size:14px;
+    text-align:left;
+  }
+  .flash-buttons{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .dot{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-top">
+    <div>
+      <h1 class="wordmark">Vocab<span>Wire</span></h1>
+      <div class="dateline" id="dateline"></div>
+    </div>
+    <button class="add-btn" id="openAddBtn">+ Add word</button>
+  </div>
+  <p class="tagline">Every word, traced back to a real sentence from Reuters, BBC, AP, The Guardian, NPR &amp; The New York Times.</p>
+</header>
+
+<div class="toolbar">
+  <input class="search-input" id="searchInput" placeholder="Search your vocabulary..." />
+  <button class="review-btn" id="reviewBtn">Review a word</button>
+</div>
+
+<div id="loadingRow" class="loading-row" style="display:none;">
+  <span class="dot"></span> Searching real news sources and writing your entry...
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <h2>No clippings yet</h2>
+    <p>Add your first word and the Example Search Agent will go find a real sentence for it.</p>
+  </div>
+</main>
+
+<div class="modal-overlay" id="addModal" style="display:none;">
+  <div class="modal">
+    <h3>Add a word</h3>
+    <p>The agent will search real news sources for an authentic example sentence.</p>
+    <div class="modal-error" id="addError" style="display:none;"></div>
+    <input id="addInput" placeholder="e.g. sanction" autocomplete="off" />
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelAddBtn">Cancel</button>
+      <button class="btn-primary" id="confirmAddBtn">Search &amp; add</button>
+    </div>
+  </div>
+</div>
+
+<div class="review-overlay" id="reviewOverlay" style="display:none;">
+  <div class="flash" id="flashCard"></div>
+</div>
+
+<script>
+const API = '';
+
+const grid = document.getElementById('grid');
+const emptyState = document.getElementById('emptyState');
+const loadingRow = document.getElementById('loadingRow');
+const searchInput = document.getElementById('searchInput');
+const dateline = document.getElementById('dateline');
+
+dateline.textContent = new Date().toLocaleDateString('en-US', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+}).toUpperCase();
+
+let words = [];
+
+function sourceInitial(name){
+  if(!name) return '?';
+  return name.trim().charAt(0).toUpperCase();
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function renderGrid(){
+  if(words.length === 0){
+    grid.innerHTML = '';
+    emptyState.style.display = 'block';
+    return;
+  }
+  emptyState.style.display = 'none';
+  grid.innerHTML = words.map((w, i) => {
+    const tilt = (i % 5 - 2) * 0.4;
+    return `
+    <div class="card" style="--tilt:${tilt}deg">
+      ${w.source_name ? `<div class="stamp" title="${escapeHtml(w.source_name)}">${sourceInitial(w.source_name)}</div>` : ''}
+      <p class="card-word">${escapeHtml(w.word)}</p>
+      <p class="card-meta">${escapeHtml(w.phonetic || '')} ${w.part_of_speech ? '· ' + escapeHtml(w.part_of_speech) : ''}</p>
+      <p class="card-meaning">${escapeHtml(w.chinese_meaning || 'No definition yet')}</p>
+      <hr class="card-divider" />
+      <p class="card-example">${w.example_sentence ? '“' + escapeHtml(w.example_sentence) + '”' : 'No example found yet.'}</p>
+      <p class="card-translation">${escapeHtml(w.example_translation || '')}</p>
+      <div class="card-footer">
+        ${w.source_url
+          ? `<a class="source-link" href="${escapeHtml(w.source_url)}" target="_blank" rel="noopener">${escapeHtml(w.source_name || 'source')} →</a>`
+          : `<span class="review-count">added</span>`}
+        <div class="card-actions">
+          <span class="review-count">reviewed ${w.review_count}×</span>
+          <button class="icon-btn" data-del="${escapeHtml(w.word)}" title="Delete">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => deleteWord(btn.dataset.del));
+  });
+}
+
+async function loadWords(q){
+  try{
+    const url = q ? `${API}/words?q=${encodeURIComponent(q)}` : `${API}/words`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Failed to load');
+    words = await res.json();
+    renderGrid();
+  }catch(e){
+    emptyState.style.display = 'block';
+    emptyState.querySelector('h2').textContent = "Couldn't reach the server";
+    emptyState.querySelector('p').textContent = 'Check that the backend is running and reachable.';
+  }
+}
+
+async function deleteWord(word){
+  await fetch(`${API}/words/${encodeURIComponent(word)}`, { method: 'DELETE' });
+  loadWords(searchInput.value);
+}
+
+let searchTimer;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadWords(searchInput.value), 250);
+});
+
+const addModal = document.getElementById('addModal');
+const addInput = document.getElementById('addInput');
+const addError = document.getElementById('addError');
+
+document.getElementById('openAddBtn').addEventListener('click', () => {
+  addModal.style.display = 'flex';
+  addError.style.display = 'none';
+  addInput.value = '';
+  addInput.focus();
+});
+document.getElementById('cancelAddBtn').addEventListener('click', () => {
+  addModal.style.display = 'none';
+});
+addModal.addEventListener('click', (e) => {
+  if(e.target === addModal) addModal.style.display = 'none';
+});
+
+async function submitAdd(){
+  const word = addInput.value.trim();
+  if(!word) return;
+  addModal.style.display = 'none';
+  loadingRow.style.display = 'flex';
+  try{
+    const res = await fetch(`${API}/words`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word })
+    });
+    if(!res.ok){
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Could not add word');
+    }
+    await loadWords(searchInput.value);
+  }catch(e){
+    addModal.style.display = 'flex';
+    addError.style.display = 'block';
+    addError.textContent = e.message;
+  }finally{
+    loadingRow.style.display = 'none';
+  }
+}
+document.getElementById('confirmAddBtn').addEventListener('click', submitAdd);
+addInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') submitAdd(); });
+
+const reviewOverlay = document.getElementById('reviewOverlay');
+const flashCard = document.getElementById('flashCard');
+
+function renderFlash(w, revealed){
+  flashCard.innerHTML = `
+    <p class="flash-word">${escapeHtml(w.word)}</p>
+    <p class="flash-phonetic">${escapeHtml(w.phonetic || '')}</p>
+    ${revealed ? `
+      <div class="flash-reveal">
+        <strong>${escapeHtml(w.chinese_meaning || '')}</strong><br/>
+        “${escapeHtml(w.example_sentence || '')}”<br/>
+        <span style="color:var(--muted-on-paper)">${escapeHtml(w.example_translation || '')}</span>
+      </div>
+    ` : ''}
+    <div class="flash-buttons">
+      ${revealed
+        ? `<button class="btn-secondary" id="closeFlash">Close</button><button class="btn-primary" id="nextFlash">Next word</button>`
+        : `<button class="btn-secondary" id="closeFlash">Close</button><button class="btn-primary" id="revealFlash">Reveal meaning</button>`}
+    </div>
+  `;
+  document.getElementById('closeFlash').addEventListener('click', () => {
+    reviewOverlay.style.display = 'none';
+  });
+  if(revealed){
+    document.getElementById('nextFlash').addEventListener('click', openReview);
+  }else{
+    document.getElementById('revealFlash').addEventListener('click', async () => {
+      renderFlash(w, true);
+      fetch(`${API}/words/${encodeURIComponent(w.word)}/review`, { method: 'POST' })
+        .then(() => loadWords(searchInput.value));
+    });
+  }
+}
+
+function openReview(){
+  if(words.length === 0){
+    reviewOverlay.style.display = 'none';
+    return;
+  }
+  const w = words[Math.floor(Math.random() * words.length)];
+  reviewOverlay.style.display = 'flex';
+  renderFlash(w, false);
+}
+document.getElementById('reviewBtn').addEventListener('click', openReview);
+reviewOverlay.addEventListener('click', (e) => {
+  if(e.target === reviewOverlay) reviewOverlay.style.display = 'none';
+});
+
+loadWords();
+</script>
+</body>
+</html>
